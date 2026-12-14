@@ -1,0 +1,101 @@
+
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --background: #f8f6f1;
+  --foreground: #22221f;
+  --primary: #243b32;
+  --secondary: #e9e4d9;
+  --muted: #85847d;
+  --border: #e5e1d8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  scroll-behavior: smooth;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+@keyframes bestSellingScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+.best-selling-track {
+  animation: bestSellingScroll 25s linear infinite;
+  width: max-content;
+  will-change: transform;
+  direction: ltr;
+}
+
+.best-selling-track:hover {
+  animation-play-state: paused;
+}
+
+/* جلوگیری از اسکرول افقی کل سایت در تمام دستگاه‌ها */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* جلوگیری از بیرون‌زدگی عناصر از عرض صفحه */
+body {
+  position: relative;
+}
