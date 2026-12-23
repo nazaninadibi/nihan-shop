@@ -14,6 +14,8 @@ type CategorySortProps = {
   selectedSort: SortOption;
   onSortChange: (value: SortOption) => void;
   onApply: () => void;
+  discountOnly: boolean;
+  onDiscountChange: (value: boolean) => void;
 };
 
 const sortOptions: { value: SortOption; label: string }[] = [
@@ -28,6 +30,8 @@ export default function CategorySort({
   selectedSort,
   onSortChange,
   onApply,
+  discountOnly,
+  onDiscountChange,
 }: CategorySortProps) {
   const [isOpen, setIsOpen] = useState(false);
   const sortPanelRef = useRef<HTMLDivElement>(null);
@@ -155,13 +159,28 @@ export default function CategorySort({
             })}
           </div>
 
+          <div className="my-3 border-t border-[#eee9df]" />
+
+          <label className="flex cursor-pointer items-center justify-between rounded-md px-2.5 py-3 text-xs font-bold text-[#354832] transition hover:bg-[#f5f2eb]">
+            <span>فقط محصولات تخفیف‌دار</span>
+
+            <input
+              type="checkbox"
+              checked={discountOnly}
+              onChange={(event) =>
+                onDiscountChange(event.target.checked)
+              }
+              className="h-4 w-4 cursor-pointer accent-[#526744]"
+            />
+          </label>
+
           <div className="mt-2 border-t border-[#eee9df] pt-2">
             <button
               type="button"
               onClick={handleApply}
               className="w-full rounded-lg border border-white/60 bg-[#354832]/90 px-3 py-2 text-xs font-bold text-white shadow-sm backdrop-blur-md transition hover:bg-[#263b2b] active:scale-[0.98]"
             >
-              اعمال مرتب‌سازی
+              اعمال فیلتر
             </button>
           </div>
         </div>

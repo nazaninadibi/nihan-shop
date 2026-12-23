@@ -179,14 +179,13 @@ export function useCheckout() {
     }
   }
 
-    function handleRetryPayment() {
+  function handleRetryPayment() {
     setPaymentResult(null);
     setPaymentFailed(false);
     setPaymentStarted(false);
     setError("");
     setSuccess("");
-    }
-
+  }
 
   return {
     creatingOrder,

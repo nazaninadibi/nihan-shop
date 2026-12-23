@@ -1,28 +1,25 @@
 
-from django.db import models, IntegrityError
-
-from rest_framework import generics, permissions
-from rest_framework.permissions import IsAuthenticatedOrReadOnly, IsAuthenticated
-from rest_framework.exceptions import ValidationError
-
 from decimal import Decimal, InvalidOperation
 
+from django.db import IntegrityError, models
+from rest_framework import generics, permissions
+from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
+
 from .models import (
-    Product,
     Category,
-    ProductReview,
     Favorite,
+    Product,
+    ProductReview,
 )
-
-from .serializers import (
-    ProductSerializer,
-    CategorySerializer,
-    ProductReviewSerializer,
-    FavoriteSerializer,
-)
-
 from .pagination import ProductPagination
 from .permissions import IsAdminOrSuperAdmin
+from .serializers import (
+    CategorySerializer,
+    FavoriteSerializer,
+    ProductReviewSerializer,
+    ProductSerializer,
+)
 
 
 class ProductListView(generics.ListCreateAPIView):

@@ -32,7 +32,6 @@ class PaymentVerifyResult:
 
 class PaymentGatewayError(Exception):
     """خطای عمومی درگاه پرداخت."""
-    pass
 
 
 class MockPaymentGateway(PaymentGateway):

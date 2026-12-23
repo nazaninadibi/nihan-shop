@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
-from .models import Order, OrderItem,Payment
-
+from .models import Order, OrderItem, Payment
 
 
 class OrderItemSerializer(serializers.ModelSerializer):

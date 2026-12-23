@@ -1,4 +1,6 @@
 
+import Link from "next/link";
+
 type ProductHeaderProps = {
   name: string;
   categoryName?: string;
@@ -14,9 +16,9 @@ export default function ProductHeader({
   return (
     <header className="mb-5">
       <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#858579]">
-        <a href="/" className="transition hover:text-[#687F45]">
+        <Link href="/" className="transition hover:text-[#687F45]">
           خانه
-        </a>
+        </Link>
 
         <span className="text-[#c6c0b4]">/</span>
 

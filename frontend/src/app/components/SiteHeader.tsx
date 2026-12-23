@@ -112,9 +112,10 @@ export default function SiteHeader() {
 
   useEffect(() => {
     let cancelled = false;
+    const requestIdRef = cartRequestId;
 
     async function refreshHeaderData() {
-      const currentRequestId = ++cartRequestId.current;
+      const currentRequestId = ++requestIdRef.current;
 
       try {
         const authResponse = await fetch("/api/accounts/me", {
@@ -122,7 +123,7 @@ export default function SiteHeader() {
           cache: "no-store",
         });
 
-        if (cancelled || currentRequestId !== cartRequestId.current) return;
+        if (cancelled || currentRequestId !== requestIdRef.current) return;
 
         if (!authResponse.ok) {
           setIsLoggedIn(false);
@@ -137,7 +138,7 @@ export default function SiteHeader() {
           cache: "no-store",
         });
 
-        if (cancelled || currentRequestId !== cartRequestId.current) return;
+        if (cancelled || currentRequestId !== requestIdRef.current) return;
         if (!cartResponse.ok) return;
 
         const data: CartData = await cartResponse.json();
@@ -151,7 +152,7 @@ export default function SiteHeader() {
             }, 0)
           : 0;
 
-        if (!cancelled && currentRequestId === cartRequestId.current) {
+        if (!cancelled && currentRequestId === requestIdRef.current) {
           setCartCount(totalCount);
         }
       } catch (error) {
@@ -171,7 +172,7 @@ export default function SiteHeader() {
 
     return () => {
       cancelled = true;
-      cartRequestId.current++;
+      requestIdRef.current++;
 
       window.removeEventListener("cart-changed", handleCartChange);
       window.removeEventListener("auth-changed", handleAuthChange);

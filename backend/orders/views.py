@@ -1,20 +1,19 @@
-
+from django.conf import settings
 from django.db import transaction
-from rest_framework import generics
-from rest_framework import status
+from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.exceptions import ValidationError
 from rest_framework.views import APIView
+
 from accounts.models import Address
 from cart.models import Cart, CartItem
-from .models import Order, OrderItem, Payment
-from .serializers import OrderSerializer, PaymentSerializer
-
+from inventory.models import InventoryMovement
 from products.models import Product, ProductVariant
 
-from .payment_service import get_payment_gateway, PaymentGatewayError
-from django.conf import settings
+from .models import Order, OrderItem, Payment
+from .payment_service import PaymentGatewayError, get_payment_gateway
+from .serializers import OrderSerializer, PaymentSerializer
 
 
 class CreateOrderView(generics.CreateAPIView):
@@ -23,19 +22,27 @@ class CreateOrderView(generics.CreateAPIView):
 
     def create(self, request, *args, **kwargs):
         with transaction.atomic():
-            cart = Cart.objects.filter(
-                user=request.user
-            ).first()
+
+            # قفل سبد خرید کاربر تا پایان ثبت سفارش
+            cart = (
+                Cart.objects
+                .select_for_update()
+                .filter(user=request.user)
+                .first()
+            )
 
             if not cart:
                 raise ValidationError(
                     {'error': 'Cart not found.'}
                 )
 
+            # قفل اقلام سبد خرید و مرتب‌سازی برای دسترسی منظم
             cart_items = list(
                 CartItem.objects
+                .select_for_update()
                 .filter(cart=cart)
                 .select_related('product', 'variant')
+                .order_by('pk')
             )
 
             if not cart_items:
@@ -47,18 +54,21 @@ class CreateOrderView(generics.CreateAPIView):
             variants = {}
             required_stock = {}
 
-            # بررسی موجودی و قفل‌کردن رکوردها
+            # بررسی موجودی و قفل‌کردن رکوردهای محصول
             for item in cart_items:
                 product = (
                     Product.objects
                     .select_for_update()
                     .get(pk=item.product_id)
                 )
+
                 products[item.product_id] = product
 
                 if not product.is_active:
                     raise ValidationError({
-                        'error': f'Product "{product.name}" is not available.'
+                        'error': (
+                            f'Product "{product.name}" is not available.'
+                        )
                     })
 
                 if item.variant_id:
@@ -67,6 +77,7 @@ class CreateOrderView(generics.CreateAPIView):
                         .select_for_update()
                         .get(pk=item.variant_id)
                     )
+
                     variants[item.variant_id] = variant
 
                     if variant.product_id != product.id:
@@ -78,11 +89,12 @@ class CreateOrderView(generics.CreateAPIView):
                     stock_item = variant
 
                 else:
-                    # محصولی که تنوع دارد باید با یک تنوع مشخص سفارش داده شود
+                    # محصول دارای تنوع باید با تنوع مشخص سفارش داده شود
                     if product.variants.exists():
                         raise ValidationError({
                             'error': (
-                                f'Please select a variant for "{product.name}".'
+                                f'Please select a variant for '
+                                f'"{product.name}".'
                             )
                         })
 
@@ -98,12 +110,13 @@ class CreateOrderView(generics.CreateAPIView):
 
                 required_stock[stock_key]['quantity'] += item.quantity
 
-            # مجموع تعداد هر محصول یا تنوع را با موجودی واقعی مقایسه می‌کنیم.
+            # بررسی مجموع تعداد موردنیاز
             for data in required_stock.values():
                 if data['stock_item'].stock < data['quantity']:
                     raise ValidationError({
                         'error': (
-                            f'Not enough stock for "{data["product_name"]}".'
+                            f'Not enough stock for '
+                            f'"{data["product_name"]}".'
                         )
                     })
 
@@ -132,6 +145,7 @@ class CreateOrderView(generics.CreateAPIView):
 
             for item in cart_items:
                 product = products[item.product_id]
+
                 variant = (
                     variants.get(item.variant_id)
                     if item.variant_id else None
@@ -204,7 +218,6 @@ class OrderDatailView(APIView):
         return Response(serializer.data)
 
 
-# درگاه پرداخت
 class PaymentDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -244,7 +257,6 @@ class StartPaymentView(APIView):
                     status='pending'
                 ).first()
 
-                # اگر پرداخت در انتظار وجود نداشت، آخرین پرداخت را بررسی می‌کنیم.
                 if payment is None:
                     latest_payment = Payment.objects.filter(
                         order=order
@@ -259,7 +271,6 @@ class StartPaymentView(APIView):
                             status=status.HTTP_404_NOT_FOUND
                         )
 
-                    # ایجاد پرداخت جدید برای تلاش مجدد
                     payment = Payment.objects.create(
                         order=order,
                         amount=latest_payment.amount,
@@ -278,13 +289,21 @@ class StartPaymentView(APIView):
             result = gateway.create_payment(payment)
         except PaymentGatewayError:
             return Response(
-                {'error': 'No payment gateway has been configured yet.'},
+                {
+                    'error': (
+                        'No payment gateway has been configured yet.'
+                    )
+                },
                 status=status.HTTP_503_SERVICE_UNAVAILABLE
             )
 
         if not result.success:
             return Response(
-                {'error': result.message or 'Could not start payment.'},
+                {
+                    'error': (
+                        result.message or 'Could not start payment.'
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -388,40 +407,89 @@ class MockPaymentCompleteView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            locked_items = []
+            grouped_items = {}
 
-            # ابتدا موجودی همه اقلام را بررسی می‌کنیم.
             for item in order_items:
                 if item.variant_id:
-                    stock_item = (
-                        item.variant.__class__.objects
-                        .select_for_update()
-                        .get(pk=item.variant_id)
-                    )
+                    key = ('variant', item.variant_id)
+                    stock_model = ProductVariant
+                    stock_id = item.variant_id
                 else:
-                    stock_item = (
-                        item.product.__class__.objects
-                        .select_for_update()
-                        .get(pk=item.product_id)
-                    )
+                    key = ('product', item.product_id)
+                    stock_model = Product
+                    stock_id = item.product_id
 
-                if stock_item.stock < item.quantity:
+                if key not in grouped_items:
+                    grouped_items[key] = {
+                        'stock_model': stock_model,
+                        'stock_id': stock_id,
+                        'quantity': 0,
+                        'product_name': item.product.name,
+                        'variant_id': item.variant_id,
+                    }
+
+                grouped_items[key]['quantity'] += item.quantity
+
+            locked_items = []
+
+            for data in grouped_items.values():
+                stock_item = (
+                    data['stock_model']
+                    .objects
+                    .select_for_update()
+                    .get(pk=data['stock_id'])
+                )
+
+                quantity = data['quantity']
+
+                if stock_item.stock < quantity:
                     return Response(
                         {
                             'error': (
                                 f'Not enough stock for '
-                                f'"{item.product.name}".'
+                                f'"{data["product_name"]}".'
                             )
                         },
                         status=status.HTTP_409_CONFLICT
                     )
 
-                locked_items.append((stock_item, item.quantity))
+                locked_items.append({
+                    'stock_item': stock_item,
+                    'quantity': quantity,
+                    'variant_id': data['variant_id'],
+                })
 
-            # فقط پس از تأیید موجودی، آن را کم می‌کنیم.
-            for stock_item, quantity in locked_items:
+            for data in locked_items:
+                stock_item = data['stock_item']
+                quantity = data['quantity']
+
+                stock_before = stock_item.stock
+
                 stock_item.stock -= quantity
                 stock_item.save(update_fields=['stock'])
+
+                movement_data = {
+                    'movement_type': (
+                        InventoryMovement.MovementType.SALE
+                    ),
+                    'quantity': quantity,
+                    'stock_before': stock_before,
+                    'stock_after': stock_item.stock,
+                    'performed_by': request.user,
+                    'order': order,
+                    'reason': (
+                        f'فروش از طریق سفارش شماره {order.id}'
+                    ),
+                }
+
+                if data['variant_id']:
+                    movement_data['variant'] = stock_item
+                else:
+                    movement_data['product'] = stock_item
+
+                InventoryMovement.objects.create(
+                    **movement_data
+                )
 
             payment.status = 'successful'
             payment.gateway_transaction_id = result.transaction_id
@@ -434,8 +502,12 @@ class MockPaymentCompleteView(APIView):
             order.status = 'paid'
             order.save(update_fields=['status', 'updated_at'])
 
-            # فقط مقدار سفارش‌داده‌شده را از سبد کم می‌کنیم.
-            cart = Cart.objects.filter(user=request.user).first()
+            cart = (
+                Cart.objects
+                .select_for_update()
+                .filter(user=request.user)
+                .first()
+            )
 
             if cart:
                 for item in order_items:

@@ -1,7 +1,7 @@
-# وابستگی‌های اصلی پروژه فروشگاه Django
-# نسخه‌ها بر اساس بسته‌های موجود در محیط مجازی داخل فایل پروژه تنظیم شده‌اند.
+# وابستگی‌های اصلی پروژه فروشگاه نیهان
 
 Django==6.1.1
 djangorestframework==3.18.1
 djangorestframework-simplejwt==5.5.1
+django-cors-headers
 Pillow==12.3.0

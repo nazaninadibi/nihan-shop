@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 type CartItem = {
   id: number;
@@ -301,11 +302,14 @@ export default function CartPage() {
                     className="flex flex-col overflow-hidden rounded-2xl border border-[#e8e5dc] bg-white p-4 shadow-sm transition hover:shadow-md"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="h-28 w-24 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e9] sm:h-32 sm:w-28">
-                        <img
+                      <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e9] sm:h-32 sm:w-28">
+                        <Image
                           src={getProductImage(item.product_image)}
                           alt={item.product_name}
-                          className="h-full w-full object-cover"
+                          fill
+                          sizes="(max-width: 640px) 96px, 112px"
+                          unoptimized
+                          className="object-cover"
                         />
                       </div>
 

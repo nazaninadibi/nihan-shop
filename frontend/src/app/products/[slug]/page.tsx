@@ -2,6 +2,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import Link from "next/link";
 import ProductGallery from "./components/ProductGallery";
 import ProductInfo from "./components/ProductInfo";
 import ProductTabs from "./components/ProductTabs";
@@ -37,6 +38,8 @@ type Product = {
 };
 
 type ProductsResponse = {
+  count?: number;
+  next?: string | null;
   results?: Product[];
 };
 
@@ -60,36 +63,51 @@ export default function ProductDetailsPage({
         setLoading(true);
         setError("");
 
-        const response = await fetch("/api/products/", {
-          cache: "no-store",
-        });
+        let page = 1;
+        let found: Product | undefined;
+        let hasMore = true;
 
-        if (!response.ok) {
-          throw new Error("دریافت محصولات ناموفق بود.");
+        while (hasMore && !found) {
+          const response = await fetch(
+            `/api/products/?page=${page}`,
+            { cache: "no-store" }
+          );
+
+          if (!response.ok) {
+            throw new Error("دریافت محصولات ناموفق بود.");
+          }
+
+          const data: ProductsResponse | Product[] =
+            await response.json();
+
+          const products = Array.isArray(data)
+            ? data
+            : data.results || [];
+
+          found = products.find(
+            (item) => item.slug === slug
+          );
+
+          if (Array.isArray(data)) {
+            hasMore = false;
+          } else {
+            hasMore = Boolean(data.next);
+          }
+
+          page++;
+
+          if (cancelled) return;
         }
 
-        const data: ProductsResponse | Product[] =
-          await response.json();
-
-        const products = Array.isArray(data)
-          ? data
-          : data.results || [];
-
-        const found = products.find(
-          (item) => item.slug === slug
-        );
+        if (cancelled) return;
 
         if (!found) {
-          if (!cancelled) {
-            setProduct(null);
-            setError("محصول موردنظر پیدا نشد.");
-          }
+          setProduct(null);
+          setError("محصول موردنظر پیدا نشد.");
           return;
         }
 
-        if (!cancelled) {
-          setProduct(found);
-        }
+        setProduct(found);
       } catch {
         if (!cancelled) {
           setError(
@@ -151,12 +169,12 @@ export default function ProductDetailsPage({
             {error || "محصول پیدا نشد."}
           </h1>
 
-          <a
+          <Link
             href="/"
             className="mt-6 inline-flex rounded-full bg-[#292b25] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#85856a]"
           >
             بازگشت به فروشگاه
-          </a>
+          </Link>
         </div>
       </main>
     );
@@ -167,41 +185,32 @@ export default function ProductDetailsPage({
       dir="rtl"
       className="min-h-screen bg-[#f3eee6] text-[#252720]"
     >
-      {/* دکمه بازگشت به فروشگاه */}
       <header className="mx-auto flex w-full max-w-[1440px] flex-row-reverse justify-end px-4 py-5 sm:px-6 lg:px-8">
-        <a
+        <Link
           href="/"
           className="rounded-full border border-black/10 bg-white/70 px-5 py-2.5 text-xs font-bold transition hover:bg-white sm:text-sm"
         >
           بازگشت به فروشگاه
-        </a>
+        </Link>
       </header>
 
       <section className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-2 sm:px-6 sm:pb-16 lg:px-8">
-
-        {/* گالری و اطلاعات محصول */}
         <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-2 lg:gap-10">
-
-          {/* اول تصویر محصول */}
           <div className="order-1 w-full min-w-0">
             <ProductGallery product={product} />
           </div>
 
-          {/* بعد اطلاعات، قیمت و خرید */}
           <div className="order-2 w-full min-w-0">
             <ProductInfo product={product} />
           </div>
-
         </div>
 
-        {/* مشخصات فنی و نظرات زیر هر دو بخش */}
         <div className="mt-8 w-full border-0 pt-0 sm:mt-10">
           <ProductTabs
             productId={product.id}
             description={product.description}
           />
         </div>
-
       </section>
     </main>
   );

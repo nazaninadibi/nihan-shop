@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Review = {
   id: number;
@@ -79,7 +80,7 @@ export default function ProductReviews({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  async function loadReviews() {
+  const loadReviews = useCallback(async () => {
     setLoading(true);
     setError("");
 
@@ -105,11 +106,15 @@ export default function ProductReviews({
     } finally {
       setLoading(false);
     }
-  }
+  }, [productId]);
 
   useEffect(() => {
-    loadReviews();
-  }, [productId]);
+    const timer = setTimeout(() => {
+      void loadReviews();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadReviews]);
 
   async function submitReview() {
     setError("");

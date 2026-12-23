@@ -53,7 +53,11 @@ export default function FavoritesPage() {
   }, []);
 
   useEffect(() => {
-    loadFavorites();
+    const timer = setTimeout(() => {
+      void loadFavorites();
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [loadFavorites]);
 
   async function removeFavorite(productId: number) {

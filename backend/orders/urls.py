@@ -1,5 +1,13 @@
 from django.urls import path
-from .views import (CreateOrderView,OrderListView,OrderDatailView, PaymentDetailView,StartPaymentView,MockPaymentCompleteView,)
+
+from .views import (
+    CreateOrderView,
+    MockPaymentCompleteView,
+    OrderDatailView,
+    OrderListView,
+    PaymentDetailView,
+    StartPaymentView,
+)
 
 urlpatterns = [
     path('create/', CreateOrderView.as_view(),name='create-order'),

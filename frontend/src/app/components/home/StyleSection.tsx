@@ -1,4 +1,6 @@
 
+import Image from "next/image";
+
 export default function StyleSection() {
   return (
     <section
@@ -24,11 +26,12 @@ export default function StyleSection() {
           href="#products"
           className="group relative min-h-[300px] overflow-hidden rounded-2xl bg-[#77766e] sm:min-h-[390px]"
         >
-          <img
-            src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=85"
+          <Image
+            src="/images/home/styles/style1.jpg"
             alt="استایل مینیمال"
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+            fill
+            sizes="(max-width: 640px) 100vw, 33vw"
+            className="object-cover transition duration-700 group-hover:scale-105"
           />
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
@@ -45,11 +48,12 @@ export default function StyleSection() {
           href="#products"
           className="group relative min-h-[300px] overflow-hidden rounded-2xl bg-[#77766e] sm:min-h-[390px]"
         >
-          <img
-            src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=800&q=85"
+          <Image
+            src="/images/home/styles/style2.jpg"
             alt="استایل روزمره"
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+            fill
+            sizes="(max-width: 640px) 100vw, 33vw"
+            className="object-cover transition duration-700 group-hover:scale-105"
           />
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
@@ -66,14 +70,13 @@ export default function StyleSection() {
           href="#products"
           className="group relative min-h-[300px] overflow-hidden rounded-2xl bg-[#77766e] sm:min-h-[390px]"
         >
-          <img
-            src="https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=800&q=85"
+          <Image
+            src="/images/home/styles/style3.jpg"
             alt="استایل شیک و رسمی"
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+            fill
+            sizes="(max-width: 640px) 100vw, 33vw"
+            className="object-cover transition duration-700 group-hover:scale-105"
           />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
 
           <div className="absolute bottom-0 p-6 text-white">
             <h3 className="text-xl font-bold">شیک و ماندگار</h3>

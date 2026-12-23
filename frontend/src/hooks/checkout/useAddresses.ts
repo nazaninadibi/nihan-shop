@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   emptyAddress,
   type Address,
@@ -20,7 +20,7 @@ export function useAddresses() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  async function loadAddresses() {
+  const loadAddresses = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -58,11 +58,15 @@ export function useAddresses() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    loadAddresses();
-  }, []);
+    const timer = setTimeout(() => {
+      void loadAddresses();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadAddresses]);
 
   function handleChange(
     event: React.ChangeEvent<

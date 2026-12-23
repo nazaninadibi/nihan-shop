@@ -65,7 +65,11 @@ function uniqueValues(values: (string | null | undefined)[]) {
 }
 
 export default function ProductInfo({ product }: ProductInfoProps) {
-  const variants = product.variants || [];
+  const variants = useMemo(
+    () => product.variants || [],
+    [product.variants]
+  );
+
   const hasVariants = variants.length > 0;
 
   const colors = useMemo(

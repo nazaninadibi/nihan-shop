@@ -2,13 +2,13 @@
 from django.urls import path
 
 from .views import (
-    ProductListView,
-    ProductDetailView,
-    CategoryListView,
     CategoryDetailView,
-    ProductReviewListCreateView,
-    FavoriteListCreateView,
+    CategoryListView,
     FavoriteDeleteView,
+    FavoriteListCreateView,
+    ProductDetailView,
+    ProductListView,
+    ProductReviewListCreateView,
 )
 
 urlpatterns = [

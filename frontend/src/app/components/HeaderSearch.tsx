@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import type { Product, ProductsResponse } from "@/types/product";
@@ -61,8 +62,6 @@ export default function HeaderSearch({
     const value = searchTerm.trim();
 
     if (value.length < 2) {
-      setProducts([]);
-      setLoading(false);
       return;
     }
 
@@ -176,8 +175,15 @@ export default function HeaderSearch({
             }
           }}
           onChange={(event) => {
-            setSearchTerm(event.target.value);
+            const value = event.target.value;
+
+            setSearchTerm(value);
             setOpen(true);
+
+            if (value.trim().length < 2) {
+              setProducts([]);
+              setLoading(false);
+            }
           }}
           placeholder="جست‌وجوی محصولات..."
           aria-label="جست‌وجوی محصولات"
@@ -226,9 +232,12 @@ export default function HeaderSearch({
                   onClick={() => openProduct(product)}
                   className="flex w-full items-center gap-3 rounded-xl p-2 text-right transition hover:bg-[#f5f0e7]"
                 >
-                  <img
+                  <Image
                     src={getProductImage(product.image)}
                     alt={product.name}
+                    width={48}
+                    height={56}
+                    unoptimized
                     className="h-14 w-12 shrink-0 rounded-lg bg-[#f0ece5] object-cover"
                   />
 

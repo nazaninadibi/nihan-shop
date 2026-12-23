@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -25,7 +25,7 @@ const orderingValues: Record<SortOption, string> = {
   expensive: "-price",
 };
 
-export default function ProductsPage() {
+function ProductsContent() {
   const searchParams = useSearchParams();
 
   const searchTerm = searchParams.get("search")?.trim() || "";
@@ -51,16 +51,24 @@ export default function ProductsPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const nextSort: SortOption =
-      sortParam === "bestselling" ? "bestselling" : "selected";
+    const timer = setTimeout(() => {
+      const nextSort: SortOption =
+        sortParam === "bestselling" ? "bestselling" : "selected";
 
-    setSelectedSort(nextSort);
-    setAppliedSort(nextSort);
-    setCurrentPage(1);
+      setSelectedSort(nextSort);
+      setAppliedSort(nextSort);
+      setCurrentPage(1);
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [sortParam]);
 
   useEffect(() => {
-    setCurrentPage(1);
+    const timer = setTimeout(() => {
+      setCurrentPage(1);
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [searchTerm]);
 
   useEffect(() => {
@@ -110,7 +118,7 @@ export default function ProductsPage() {
       }
     }
 
-    loadProducts();
+    void loadProducts();
 
     return () => {
       cancelled = true;
@@ -140,9 +148,7 @@ export default function ProductsPage() {
       className="min-h-screen bg-[#f3eee6] px-4 py-4 text-[#252720] sm:px-8 sm:py-5"
     >
       <div className="mx-auto max-w-[1400px]">
-        {/* ردیف بالایی */}
         <header className="mb-5 flex flex-wrap items-start justify-between gap-x-5 gap-y-3 border-b border-[#ded6ca] pb-4">
-          {/* سمت چپ: بازگشت و تعداد محصولات */}
           <div className="order-last flex shrink-0 flex-col items-start gap-2">
             <Link
               href="/"
@@ -170,7 +176,6 @@ export default function ProductsPage() {
             </span>
           </div>
 
-          {/* سمت راست: مرتب‌سازی و دسته‌بندی‌ها */}
           <div className="order-first flex min-w-0 flex-1 flex-wrap items-center justify-start gap-2">
             <ProductSort
               selectedSort={selectedSort}
@@ -186,7 +191,6 @@ export default function ProductsPage() {
           </div>
         </header>
 
-        {/* عنوان کوچک نتایج */}
         <div className="mb-4">
           <h1 className="text-sm font-black text-[#354832] sm:text-base">
             {searchTerm
@@ -201,7 +205,6 @@ export default function ProductsPage() {
           )}
         </div>
 
-        {/* محصولات */}
         {loading ? (
           <p className="py-16 text-center text-sm text-[#77766e]">
             در حال دریافت محصولات...
@@ -267,5 +270,22 @@ export default function ProductsPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense
+      fallback={
+        <main
+          dir="rtl"
+          className="min-h-screen bg-[#f3eee6] p-10 text-center text-sm text-[#77766e]"
+        >
+          در حال بارگذاری صفحه محصولات...
+        </main>
+      }
+    >
+      <ProductsContent />
+    </Suspense>
   );
 }

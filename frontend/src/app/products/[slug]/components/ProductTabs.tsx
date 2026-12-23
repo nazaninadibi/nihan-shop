@@ -73,7 +73,7 @@ export default function ProductTabs({
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9-5.4-2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
+            <path d="M12 3.5 14.6 9l6 .8-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.8L12 3.5Z" />
           </svg>
           نظرات مشتریان
         </button>

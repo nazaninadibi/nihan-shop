@@ -1,13 +1,7 @@
 
 import Link from "next/link";
 
-type CategoryHeaderProps = {
-  title: string;
-};
-
-export default function CategoryHeader({
-  title,
-}: CategoryHeaderProps) {
+export default function CategoryHeader() {
   return (
     <header className="flex shrink-0 items-center">
       <Link

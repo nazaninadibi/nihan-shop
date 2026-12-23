@@ -54,6 +54,10 @@ export default function CategoryPage() {
   const [appliedSort, setAppliedSort] =
     useState<SortOption>("selected");
 
+  const [discountOnly, setDiscountOnly] = useState(false);
+  const [appliedDiscountOnly, setAppliedDiscountOnly] =
+    useState(false);
+
   useEffect(() => {
     if (!slug) return;
 
@@ -132,7 +136,7 @@ export default function CategoryPage() {
       );
 
       if (!response.ok) {
-        throw new Error("دریافت محصولات با خطا مواجه شد.");
+        throw new Error("دریافت محصولات ناموفق بود.");
       }
 
       const data: ProductsResponse = await response.json();
@@ -150,7 +154,22 @@ export default function CategoryPage() {
 
   function applySorting() {
     setAppliedSort(selectedSort);
+    setAppliedDiscountOnly(discountOnly);
   }
+
+  const displayedProducts = appliedDiscountOnly
+    ? products.filter((product) => {
+        const price = Number(product.price);
+        const originalPrice = Number(product.original_price);
+
+        return (
+          Number.isFinite(price) &&
+          Number.isFinite(originalPrice) &&
+          price > 0 &&
+          originalPrice > price
+        );
+      })
+    : products;
 
   return (
     <main
@@ -169,15 +188,16 @@ export default function CategoryPage() {
           </div>
         ) : (
           <>
-            {/* ردیف بالایی: بازگشت در چپ، ابزارها در راست */}
             <div className="mb-6 flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
               <div className="order-2 w-full min-w-0 lg:order-1 lg:flex-1">
                 {!loading && !error && (
-                  <CategoryToolbar productCount={products.length}>
+                  <CategoryToolbar productCount={displayedProducts.length}>
                     <CategorySort
                       selectedSort={selectedSort}
                       onSortChange={setSelectedSort}
                       onApply={applySorting}
+                      discountOnly={discountOnly}
+                      onDiscountChange={setDiscountOnly}
                     />
 
                     <SubcategoryFilter
@@ -190,9 +210,7 @@ export default function CategoryPage() {
               </div>
 
               <div className="order-1 lg:order-2 lg:ml-auto">
-                <CategoryHeader
-                  title={category?.name || "دسته‌بندی محصولات"}
-                />
+                <CategoryHeader />
               </div>
             </div>
 
@@ -207,11 +225,11 @@ export default function CategoryPage() {
               </div>
             ) : (
               <section className="mt-3">
-                {products.length === 0 ? (
+                {displayedProducts.length === 0 ? (
                   <CategoryEmptyState />
                 ) : (
                   <CategoryProductGrid
-                    products={products}
+                    products={displayedProducts}
                     getProductImage={getProductImage}
                     formatPrice={formatPrice}
                   />

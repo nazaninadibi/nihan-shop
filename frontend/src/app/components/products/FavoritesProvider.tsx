@@ -58,7 +58,11 @@ export function FavoritesProvider({
   }, []);
 
   useEffect(() => {
-    loadFavorites();
+    const timer = setTimeout(() => {
+      void loadFavorites();
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [loadFavorites]);
 
   const isFavorite = useCallback(
@@ -91,7 +95,9 @@ export function FavoritesProvider({
           const data = await response.json().catch(() => null);
 
           if (response.status === 401) {
-            alert("برای استفاده از علاقه‌مندی‌ها ابتدا وارد حساب کاربری شوید.");
+            alert(
+              "برای استفاده از علاقه‌مندی‌ها ابتدا وارد حساب کاربری شوید."
+            );
           } else {
             alert(data?.detail || "تغییر علاقه‌مندی انجام نشد.");
           }

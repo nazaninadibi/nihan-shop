@@ -1,14 +1,14 @@
 
-from rest_framework import serializers
 from django.db.models import Avg, Sum
+from rest_framework import serializers
 
 from .models import (
     Category,
-    Product,
-    ProductVariant,
-    ProductReview,
-    ProductImage,
     Favorite,
+    Product,
+    ProductImage,
+    ProductReview,
+    ProductVariant,
 )
 
 

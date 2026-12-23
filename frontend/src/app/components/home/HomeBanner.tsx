@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 const slides = [
   {
@@ -11,7 +12,7 @@ const slides = [
     description: "جدیدترین انتخاب‌ها برای استایلی خاص و متفاوت",
     href: "/#products",
     background: "from-[#30322b] via-[#45483b] to-[#68704f]",
-    image: null as string | null,
+    image: "/images/banners/newc.jpg",
   },
   {
     label: "NIHAN / SPECIAL SALE",
@@ -19,7 +20,7 @@ const slides = [
     description: "انتخاب‌های دوست‌داشتنی با قیمت‌های جذاب",
     href: "/#discounts",
     background: "from-[#493b32] via-[#765b46] to-[#a17b5d]",
-    image: null as string | null,
+    image: "/images/banners/discount.jpg",
   },
   {
     label: "NIHAN / ALL COLLECTION",
@@ -27,7 +28,7 @@ const slides = [
     description: "مجموعه کامل محصولات زنانه و سایر دسته‌بندی‌ها",
     href: "/products",
     background: "from-[#303b35] via-[#465b4a] to-[#71836a]",
-    image: null as string | null,
+    image: "/images/banners/product.jpg",
   },
 ];
 
@@ -84,10 +85,13 @@ export default function HomeBanner() {
             }`}
           >
             {slide.image ? (
-              <img
+              <Image
                 src={slide.image}
                 alt={slide.title}
-                className="absolute inset-0 h-full w-full object-cover"
+                fill
+                priority={index === 0}
+                sizes="100vw"
+                className="absolute inset-0 object-cover"
               />
             ) : (
               <div

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -15,8 +16,8 @@ import type {
   ProductsResponse,
   Category,
 } from "@/types/product";
-const FALLBACK_IMAGE =
-  "/images/hero.png";
+
+const FALLBACK_IMAGE = "/images/hero.png";
 
 function formatPrice(value: number | string) {
   const amount = Number(value);
@@ -31,7 +32,6 @@ function formatPrice(value: number | string) {
 function getProductImage(image?: string | null) {
   if (!image) return FALLBACK_IMAGE;
 
-  // Django may return a full URL or a relative media path.
   if (image.startsWith("http://") || image.startsWith("https://")) {
     return image;
   }
@@ -41,6 +41,7 @@ function getProductImage(image?: string | null) {
 
   return `${backendUrl}${image.startsWith("/") ? "" : "/"}${image}`;
 }
+
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categoryList, setCategoryList] = useState<Category[]>([]);
@@ -55,22 +56,39 @@ export default function Home() {
         setLoading(true);
         setError("");
 
-        const response = await fetch("/api/products/", {
-          cache: "no-store",
-        });
+        let allProducts: Product[] = [];
+        let page = 1;
+        let hasMore = true;
 
-        if (!response.ok) {
-          throw new Error("دریافت محصولات با خطا مواجه شد.");
+        // دریافت تمام صفحات محصولات، از جدیدترین به قدیمی‌ترین
+        while (hasMore) {
+          const response = await fetch(
+            `/api/products/?page=${page}&ordering=-created_at`,
+            { cache: "no-store" }
+          );
+
+          if (!response.ok) {
+            throw new Error("دریافت محصولات با خطا مواجه شد.");
+          }
+
+          const data: ProductsResponse | Product[] =
+            await response.json();
+
+          const pageProducts = Array.isArray(data)
+            ? data
+            : data.results || [];
+
+          allProducts = [...allProducts, ...pageProducts];
+
+          if (Array.isArray(data) || !data.results || !data.results.length) {
+            hasMore = false;
+          } else {
+            hasMore = allProducts.length < (data.count || 0);
+            page += 1;
+          }
         }
 
-        const data: ProductsResponse | Product[] =
-          await response.json();
-
-        const receivedProducts = Array.isArray(data)
-          ? data
-          : data.results || [];
-
-        const activeProducts = receivedProducts.filter(
+        const activeProducts = allProducts.filter(
           (product) => product.is_active !== false
         );
 
@@ -97,36 +115,35 @@ export default function Home() {
     };
   }, []);
 
-
   useEffect(() => {
-  let cancelled = false;
+    let cancelled = false;
 
-  async function loadCategories() {
-    try {
-      const response = await fetch("/api/products/categories/", {
-        cache: "no-store",
-      });
+    async function loadCategories() {
+      try {
+        const response = await fetch("/api/products/categories/", {
+          cache: "no-store",
+        });
 
-      if (!response.ok) {
-        throw new Error("دریافت دسته‌بندی‌ها ناموفق بود.");
+        if (!response.ok) {
+          throw new Error("دریافت دسته‌بندی‌ها ناموفق بود.");
+        }
+
+        const data: Category[] = await response.json();
+
+        if (!cancelled) {
+          setCategoryList(data);
+        }
+      } catch (error) {
+        console.error("خطا در دریافت دسته‌بندی‌ها:", error);
       }
-
-      const data: Category[] = await response.json();
-
-      if (!cancelled) {
-        setCategoryList(data);
-      }
-    } catch (error) {
-      console.error("خطا در دریافت دسته‌بندی‌ها:", error);
     }
-  }
 
-  loadCategories();
+    loadCategories();
 
-  return () => {
-    cancelled = true;
-  };
-}, []);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <main
@@ -154,10 +171,9 @@ export default function Home() {
         loading={loading}
         error={error}
       />
-      {/* انتخاب محبوب نیهان */}
+
       <PopularSection />
 
-      {/* الهام از استایل‌ها */}
       <StyleSection />
     </main>
   );

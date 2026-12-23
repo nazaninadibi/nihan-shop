@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/types/product";
 import { useFavorites } from "./FavoritesProvider";
@@ -132,11 +133,13 @@ export default function ProductCard({
 
       {/* تصویر محصول */}
       <div className="relative aspect-[4/4.7] shrink-0 overflow-hidden rounded-xl bg-[#e7e1d8]">
-        <img
+        <Image
           src={getProductImage(product.image)}
           alt={product.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          fill
+          unoptimized
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-cover transition duration-500 group-hover:scale-105"
         />
 
         {/* نشان خورشیدی تخفیف */}

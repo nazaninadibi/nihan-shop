@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
 
@@ -48,11 +49,15 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
   const [zoomPosition, setZoomPosition] = useState({ x: 50, y: 50 });
 
   useEffect(() => {
-    setSelectedImageIndex(0);
-    setImageSrc(getProductImage(images[0]));
-    setImageFailed(false);
-    setIsZoomOpen(false);
-    setIsHoverZoom(false);
+    const timer = setTimeout(() => {
+      setSelectedImageIndex(0);
+      setImageSrc(getProductImage(images[0]));
+      setImageFailed(false);
+      setIsZoomOpen(false);
+      setIsHoverZoom(false);
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [images]);
 
   function selectImage(index: number) {
@@ -105,11 +110,13 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
                     : "border-transparent opacity-75 hover:border-[#b8c2a8] hover:opacity-100"
                 }`}
               >
-                <img
+                <Image
                   src={getProductImage(src)}
                   alt={`${product.name} - تصویر ${index + 1}`}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
+                  fill
+                  unoptimized
+                  sizes="82px"
+                  className="object-cover"
                 />
 
                 {selectedImageIndex === index && (
@@ -128,9 +135,12 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
               onMouseMove={handleImageMove}
             >
               <div className="relative aspect-[4/5] w-full overflow-hidden">
-                <img
+                <Image
                   src={imageSrc}
                   alt={product.name}
+                  fill
+                  unoptimized
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   onClick={() => setIsZoomOpen(true)}
                   onError={() => {
                     if (!imageFailed) {
@@ -139,7 +149,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
                     }
                   }}
                   draggable={false}
-                  className={`h-full w-full select-none object-cover transition-transform duration-200 ease-out ${
+                  className={`select-none object-cover transition-transform duration-200 ease-out ${
                     isHoverZoom
                       ? "scale-[2.5] cursor-zoom-in"
                       : "scale-100 cursor-zoom-in"
@@ -244,10 +254,13 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
             className="flex max-h-[92vh] max-w-[90vw] flex-col items-center gap-4"
             onClick={(event) => event.stopPropagation()}
           >
-            <img
+            <Image
               src={imageSrc}
               alt={product.name}
-              className="max-h-[82vh] max-w-full rounded-2xl object-cover shadow-2xl"
+              width={1200}
+              height={1500}
+              unoptimized
+              className="max-h-[82vh] max-w-full rounded-2xl object-contain shadow-2xl"
             />
 
             {images.length > 1 && (

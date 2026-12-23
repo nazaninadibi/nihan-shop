@@ -1,4 +1,3 @@
-
 # Dependencies
 node_modules/
 frontend/node_modules/
@@ -9,40 +8,65 @@ venv/
 frontend/.next/
 frontend/out/
 frontend/build/
+frontend/next-env.d.ts
 
 # Python
 __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
+
 frontend/.env
 frontend/.env.*
 !frontend/.env.example
+
 backend/.env
 backend/.env.*
 !backend/.env.example
 
-# Django
+# Django and databases
 *.log
 db.sqlite3
 db.sqlite3-journal
+*.sqlite3
+*.sqlite3-journal
 media/
+staticfiles/
 
 # IDE and OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Test and cache files
-.pytest_cache/
-.mypy_cache/
 .coverage
 htmlcov/
+coverage/
+*.tsbuildinfo
+
+# Build and temporary files
+dist/
+build/
+tmp/
+temp/
+
+# Backups
+*.bak
+*.backup
+*.old
+*.orig
+*.zip
+
 # Previous frontend Git repository backup
 frontend/.git-backup/

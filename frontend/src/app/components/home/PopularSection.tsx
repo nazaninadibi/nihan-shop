@@ -1,4 +1,6 @@
 
+import Image from "next/image";
+
 export default function PopularSection() {
   return (
     <section
@@ -20,18 +22,20 @@ export default function PopularSection() {
       </div>
 
       <div className="relative mx-auto flex min-h-[330px] max-w-5xl items-end overflow-hidden rounded-3xl bg-[#77766e] sm:min-h-[430px]">
-        <img
-          src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=85"
+        <Image
+          src="/images/home/popular.jpg"
           alt="استایل منتخب نیهان"
-          loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover"
+          fill
+          sizes="(max-width: 640px) 100vw, 1024px"
+          unoptimized
+          className="absolute inset-0 object-cover"
         />
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
         <div className="relative w-full p-7 text-white sm:p-12">
           <p className="mb-3 text-xs tracking-[0.25em] text-[#e9dfaa]">
-            EDITOR'S CHOICE
+            EDITOR&apos;S CHOICE
           </p>
 
           <h3 className="text-2xl font-black sm:text-4xl">
